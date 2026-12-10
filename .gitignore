@@ -1,0 +1,8 @@
+.venv/
+.idea/
+.DS_Store
+01_Raw_Data/
+*.csv
+*.duckdb*
+*.wal
+*.tmp/
