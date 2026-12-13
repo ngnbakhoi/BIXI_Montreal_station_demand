@@ -42,4 +42,20 @@ The raw table `trips_raw` is not changed.
 - Check trips per month for gaps or unusually thin months.
 - Check for duplicate or renamed station names.
 - Confirm whether the copy of the CSV in Downloads was deleted.
-- 
+
+### Monthly completeness check (trips_clean, Montréal time)
+- All 12 months of 2025 are present, and every calendar day has trips.
+- Monthly trips sum to 14,193,509, matching the trips_clean row count.
+- Volume is seasonal: peak 2,321,461 (July); winter lows 43,707 (February) and 99,136 (December).
+- April to November hold about 97.6% of annual trips, so annual rankings mainly reflect the riding season.
+- Low winter counts look like reduced service, not missing data. Not confirmed with BIXI.
+
+### Station name check: Union / Ste-Catherine
+- "Ste-Catherine / Union": 31,483 starts and 28,964 ends, active 2025-01-01 to 2025-12-31.
+- "Union / Ste-Catherine": 20,907 starts and 22,117 ends, active 2025-03-26 to 2025-12-01.
+- Both names are active over the same dates, so this is not a simple rename.
+- Location check (trips_raw): both names have fixed coordinates.
+    + Ste-Catherine / Union: 45.503704, -73.569415 
+    + Union / Ste-Catherine: 45.504027, -73.569702
+- The two locations are about 42.3 m apart, both in Ville-Marie.
+- Conclusion: two separate stations on neighbouring corners. Not merged.

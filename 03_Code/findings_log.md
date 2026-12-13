@@ -91,6 +91,7 @@
 - New in top 10: Union / Ste-Catherine (-5,418), Ste-Catherine / Union (-5,257), Marmier / St-Denis (-5,064).
 - Square-Victoria's evening loss is still well below its morning gain (+15,331).
 - Check whether Union / Ste-Catherine and Ste-Catherine / Union are one station or two.
+- Station check: Union / Ste-Catherine (-5,418 in the 4:00 to 6:59 pm window) and Ste-Catherine / Union are two separate stations about 42 m apart in Ville-Marie. They are not merged in the rankings. See data_quality_log.md for details.
 
 ### Square-Victoria, weekdays, hour by hour
 - Weekday departures 27,415, arrivals 48,209, net +20,794 for the whole day.
@@ -103,10 +104,9 @@
 - Morning (7:00 to 9:59 am) net: +10,537. Afternoon and evening (4:00 to 11:59 pm) net: -14,580.
 - Hourly net turns negative from 2 pm. The biggest drain is the 5 pm hour (-4,012).
 - Pattern: swing station. It fills in the morning and empties by evening, with no daily surplus.
-- Contrast with Square-Victoria (+20,794 per weekday), which stays a net sink all day.
+- Contrast with Square-Victoria (+20,794 per weekday), which stays a net sink all day.¢
 
 ### Next steps
 - Repeat the hour-by-hour check for Métro Mont-Royal and Laurier / St-Denis (annual drains).
 - Check trips per month for gaps or unusually thin months.
-- Check whether Union / Ste-Catherine and Ste-Catherine / Union are one station or two.
 - Plan the dashboard around the two station types: persistent sinks and swing stations.
