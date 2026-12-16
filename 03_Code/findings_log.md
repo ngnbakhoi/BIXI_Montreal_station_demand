@@ -134,9 +134,28 @@
 
 Note: all-days annual totals include weekends and winter. Trips with no end station (51,823) are excluded.
 
+## Seasonal results
+
+Monthly net trip flow for 2025 (arrivals minus departures, trips under 24 hours, from `trips_raw`). Script: `18_drain_by_season.py`.
+
+### Métro Mont-Royal (Utilités publiques / Rivard)
+- The drain is concentrated from May to October. June to October account for about 88% of the annual net of -17,844. July to September alone account for about 60%.
+- Net is about 12–16% of departures from May to October.
+- July (-3,724) and August (-3,696) are the largest drains. January and February are near zero (-9 and -11).
+- The station has no trips after November 11, 2025, so December shows 0 and November is a partial month. The cause is unknown and needs checking.
+
+### Laurier / St-Denis
+- The station loses trips in all 12 months. The annual net is -20,923.
+- June to October account for about 74% of the drain. September is the largest month (-3,455).
+- Net is about 18–24% of departures in every month, including winter (January -308, February -232, December -502).
+
+### Comparison
+- Mont-Royal is a May–October priority.
+- Laurier is a year-round priority, strongest from June to September.
+
 ## Next steps
 - Build one table with morning net, evening net and annual net for each station.
-- Check the seasonal pattern (summer vs winter) for Métro Mont-Royal and Laurier / St-Denis.
 - Map the top drains and gainers to confirm geographic clusters.
 - Plan the dashboard around the two station types: persistent sinks and swing stations.
+- Check why Métro Mont-Royal has no trips after November 11, 2025 (for example, a seasonal station removal).
 
