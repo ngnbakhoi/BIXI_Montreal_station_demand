@@ -76,11 +76,7 @@
 - Trip records show completed journeys only. A net imbalance does not prove a shortage or a full station.
 - BIXI staff move bikes between stations, and these records cannot show that.
 - The time windows (7 to 9 am, 4 to 6 pm) are my own choice. Other windows may change the ranking.
-
-### Next steps
-- Build one table with morning net, evening net and annual net for each station.
-- Check the morning numbers for Métro Mont-Royal and Laurier / St-Denis.
-- Map the top drains and gainers to confirm geographic clusters.
+- Trips with no recorded end station (51,823) are excluded, so some arrivals may be missing from the net counts.
 
 ### Trips by hour (weekdays, all stations)
 - Morning peak at 8 am (732,245 trips). Evening peak at 5 pm (1,115,757 trips), the busiest hour of the day.
@@ -106,7 +102,41 @@
 - Pattern: swing station. It fills in the morning and empties by evening, with no daily surplus.
 - Contrast with Square-Victoria (+20,794 per weekday), which stays a net sink all day.¢
 
-### Next steps
-- Repeat the hour-by-hour check for Métro Mont-Royal and Laurier / St-Denis (annual drains).
-- Check trips per month for gaps or unusually thin months.
+## Annual drains by hour (all days, 2025)
+
+### Métro Mont-Royal (Utilités publiques / Rivard): net -17,844
+- Gains in the morning: 5:00 to 8:59 net about +4,900 (peak 6:00 to 7:59).
+- Drains from the afternoon: 3:00 to 6:59 pm about -7,900 (worst 4 pm, -3,178).
+- Drains in the late evening: 8:00 to 11:59 pm about -10,000 (worst 9 pm, -2,962).
+- Overnight 12:00 to 3:59 am about -3,300.
+- Profile: persistent drain with a morning refill and a second, late-evening drain.
+
+### Laurier / St-Denis: net -20,923
+- Net is negative in 21 of 24 hours; only 3:00, 5:00 and 6:00 are slightly positive.
+- No morning refill; 8 am is -1,554.
+- Worst hour 5 pm (-2,953); 4:00 to 6:59 pm about -6,200; 8:00 to 10:59 pm about -5,200.
+- Profile: persistent drain with no recovery window.
+
+## Weekday vs weekend (avg net per day, 2025)
+
+### Métro Mont-Royal (Utilités publiques / Rivard): weekday vs weekend (avg net per day, 2025)
+- Weekday about -51 per day; weekend about -43 per day (sums of rounded hourly values).
+- Weekday: refill 5:00 to 8:59 am about +16 (6 am +7.2, 7 am +6.8); worst hour 4 pm (-11.5), 5 pm -7.7; 8 pm to 11 pm about -29.
+- Weekend: no commute refill (6 am +2.1); mid-morning gain at 9 am (+5.0) and 10 am (+3.2); 8 pm to 11 pm about -23.5; midnight to 3:59 am about -15.5 (weekday about -6).
+- Interpretation: weekday swing pattern inside a net annual drain; heavier late-night departures on weekends.
+
+### Laurier / St-Denis: weekday vs weekend (avg net per day, 2025)
+- Weekday about -61 per day; weekend about -47 per day (sums of rounded hourly values).
+- Weekday: sharp 8 am drain (-5.9) and 5 pm drain (-9.5); 7:00 to 9:59 pm about -4.7 to -5.6.
+- Weekend: no morning spike (8 am -0.2); steady drain from 2 pm; peak 9 pm (-4.9).
+- Overnight midnight to 2 am drains more on weekends (-2.0, -2.0, -1.1) than weekdays.
+- Interpretation: weekday drain looks commute-linked; weekend drain suggests persistent leisure and evening departures.
+
+Note: all-days annual totals include weekends and winter. Trips with no end station (51,823) are excluded.
+
+## Next steps
+- Build one table with morning net, evening net and annual net for each station.
+- Check the seasonal pattern (summer vs winter) for Métro Mont-Royal and Laurier / St-Denis.
+- Map the top drains and gainers to confirm geographic clusters.
 - Plan the dashboard around the two station types: persistent sinks and swing stations.
+
