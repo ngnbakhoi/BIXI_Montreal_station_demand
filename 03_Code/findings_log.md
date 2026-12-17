@@ -166,8 +166,19 @@ Net = arrivals minus departures, trips under 24 hours, from `trips_raw`. Script:
 - Laurier / St-Denis loses trips in both windows, so it behaves as a persistent sink.
 - Most of each station's annual drain falls outside these two windows (Mont-Royal -15,966, Laurier -12,929).
 
+### Map of top drains and gainers
+
+Script: `20_map_top_stations.py` (output: `top_drains_gainers_map.html`)
+
+- Mapped the 20 stations with the largest annual net loss (red) and the 20 with the largest net gain (blue). Circle size shows the size of the net.
+- Net is arrivals minus departures, using the same filters as the earlier scripts.
+- Drains cluster in the Plateau–Mont-Royal. The biggest are Laurier / St-Denis (-20,923), Berri / Cherrier (-19,227) and Métro Mont-Royal (-17,844).
+- Gainers cluster downtown and in Old Montréal. The biggest are Métro St-Laurent (+27,030), de la Commune / Place Jacques-Cartier (+24,956) and Square-Victoria (+22,309).
+- Bikes flow from the residential Plateau toward downtown and the Old Port.
+
+![Map of top drains and gainers](../top_drains_gainers.png)
+
 ## Next steps
-- Map the top drains and gainers to confirm geographic clusters.
 - Plan the dashboard around the two station types: persistent sinks and swing stations.
 - Check why Métro Mont-Royal has no trips after November 11, 2025 (for example, a seasonal station removal).
 
