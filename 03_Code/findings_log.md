@@ -153,8 +153,20 @@ Monthly net trip flow for 2025 (arrivals minus departures, trips under 24 hours,
 - Mont-Royal is a May–October priority.
 - Laurier is a year-round priority, strongest from June to September.
 
+## Summary table: morning, evening and annual net
+
+Net = arrivals minus departures, trips under 24 hours, from `trips_raw`. Script: `19_summary_table.py`.
+
+| Station | Morning net (5:00-8:59 am) | Evening net (4:00-6:59 pm) | Annual net |
+|---|---|---|---|
+| Métro Mont-Royal (Utilités publiques / Rivard) | +4,902 | -6,780 | -17,844 |
+| Laurier / St-Denis | -1,794 | -6,200 | -20,923 |
+
+- Mont-Royal gains trips in the morning and loses them in the evening, so it behaves as a swing station.
+- Laurier / St-Denis loses trips in both windows, so it behaves as a persistent sink.
+- Most of each station's annual drain falls outside these two windows (Mont-Royal -15,966, Laurier -12,929).
+
 ## Next steps
-- Build one table with morning net, evening net and annual net for each station.
 - Map the top drains and gainers to confirm geographic clusters.
 - Plan the dashboard around the two station types: persistent sinks and swing stations.
 - Check why Métro Mont-Royal has no trips after November 11, 2025 (for example, a seasonal station removal).
