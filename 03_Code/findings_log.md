@@ -178,7 +178,21 @@ Script: `20_map_top_stations.py` (output: `top_drains_gainers_map.html`)
 
 ![Map of top drains and gainers](../top_drains_gainers.png)
 
+### Net per active day
+
+Script: `23_net_per_active_day.py`
+
+- Active day = a Montréal calendar day with at least one departure or arrival at the station. Stations with fewer than 100 active days (261 of 1,302) are excluded from the rankings.
+- Annual net hides differences in how long a station was open. Berri / Cherrier (256 active days) loses 75.1 trips per day, the strongest drain, ahead of Laurier / St-Denis (-57.3, 365 days) and Métro Mont-Royal (-56.6, 315 days).
+- Several Plateau drains with about 245 active days (Marmier / St-Denis, St-André / Cherrier, du Square Saint-Louis / Laval) rank higher per day than by annual net.
+- Métro St-Laurent (+75.3) and de la Commune / Place Jacques-Cartier (+68.9) are the strongest gainers per day.
+- Active days are counted with a fixed -5 hour offset from UTC, so trips near midnight in summer can fall on the neighbouring day.
+
 ## Next steps
+
 - Plan the dashboard around the two station types: persistent sinks and swing stations.
-- Check why Métro Mont-Royal has no trips after November 11, 2025 (for example, a seasonal station removal).
+- Redraw the drains and gainers map using net per active day instead of annual net.
+- Look at the 302 stations that stopped before November 12, 2025, to see whether they share a season end date or a neighbourhood.
+- Add a short note on data limits: trips over 24 hours are excluded, and active days use a fixed -5 hour offset from UTC.
+
 
