@@ -3,7 +3,9 @@ import duckdb
 con = duckdb.connect("/Users/ngn.ba.khoi/BIXI_Montreal_Analysis/04_Database/bixi.duckdb")
 
 departures = con.execute("""
-SELECT STARTSTATIONNAME, (STARTTIMEMS - 18000000) // 86400000 AS day, COUNT(*)
+SELECT STARTSTATIONNAME,
+       CAST(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)) AS DATE) AS day,
+       COUNT(*)
 FROM trips_raw
 WHERE ENDSTATIONNAME IS NOT NULL
   AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
@@ -11,7 +13,9 @@ GROUP BY STARTSTATIONNAME, day
 """).fetchall()
 
 arrivals = con.execute("""
-SELECT ENDSTATIONNAME, (ENDTIMEMS - 18000000) // 86400000 AS day, COUNT(*)
+SELECT ENDSTATIONNAME,
+       CAST(timezone('America/Montreal', to_timestamp(ENDTIMEMS / 1000.0)) AS DATE) AS day,
+       COUNT(*)
 FROM trips_raw
 WHERE ENDSTATIONNAME IS NOT NULL
   AND (ENDTIMEMS - STARTTIMEMS) <= 86400000

@@ -4,7 +4,7 @@ import folium
 con = duckdb.connect("/Users/ngn.ba.khoi/BIXI_Montreal_Analysis/04_Database/bixi.duckdb")
 
 departures = con.execute("""
-SELECT STARTSTATIONNAME, (STARTTIMEMS - 18000000) // 86400000, COUNT(*),
+SELECT STARTSTATIONNAME, CAST(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)) AS DATE), COUNT(*),
        AVG(STARTSTATIONLATITUDE), AVG(STARTSTATIONLONGITUDE)
 FROM trips_raw
 WHERE ENDSTATIONNAME IS NOT NULL AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
@@ -12,7 +12,7 @@ GROUP BY 1, 2
 """).fetchall()
 
 arrivals = con.execute("""
-SELECT ENDSTATIONNAME, (ENDTIMEMS - 18000000) // 86400000, COUNT(*)
+SELECT ENDSTATIONNAME, CAST(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)) AS DATE), COUNT(*)
 FROM trips_raw
 WHERE ENDSTATIONNAME IS NOT NULL AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
 GROUP BY 1, 2

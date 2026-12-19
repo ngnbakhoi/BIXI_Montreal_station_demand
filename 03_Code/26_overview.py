@@ -11,13 +11,13 @@ FROM trips_raw WHERE {where}
 """).fetchone()
 
 busiest_day = con.execute(f"""
-SELECT strftime(epoch_ms(STARTTIMEMS - 18000000), '%Y-%m-%d') AS d, COUNT(*)
+SELECT strftime(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)), '%Y-%m-%d') AS d, COUNT(*)
 FROM trips_raw WHERE {where}
 GROUP BY d ORDER BY 2 DESC LIMIT 1
 """).fetchone()
 
 monthly = con.execute(f"""
-SELECT strftime(epoch_ms(STARTTIMEMS - 18000000), '%Y-%m') AS m, COUNT(*)
+SELECT strftime(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)), '%Y-%m') AS m, COUNT(*)
 FROM trips_raw WHERE {where}
 GROUP BY m ORDER BY m
 """).fetchall()
