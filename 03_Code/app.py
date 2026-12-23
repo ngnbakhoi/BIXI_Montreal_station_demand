@@ -1,9 +1,12 @@
+from pathlib import Path
+
 import streamlit as st
-import duckdb
 import pandas as pd
 import matplotlib.pyplot as plt
 
-DB = "/Users/ngn.ba.khoi/BIXI_Montreal_Analysis/04_Database/bixi.duckdb"
+DATA = Path(__file__).parent / "data"
+
+HERE = Path(__file__).parent
 
 MONTHS = ["January", "February", "March", "April", "May", "June",
           "July", "August", "September", "October", "November", "December"]
@@ -11,47 +14,30 @@ MONTHS = ["January", "February", "March", "April", "May", "June",
 
 @st.cache_data
 def get_hourly(month):
-    con = duckdb.connect(DB, read_only=True)
-    rows = con.execute("""
-        SELECT CAST(local_time AS DATE) AS day, hour(local_time) AS hour, COUNT(*) AS trips
-        FROM (
-            SELECT timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)) AS local_time
-            FROM trips_raw
-            WHERE ENDSTATIONNAME IS NOT NULL AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
-        )
-        WHERE (? = 0 OR month(local_time) = ?)
-        GROUP BY day, hour
-    """, [month, month]).fetchall()
-    con.close()
+    df = pd.read_parquet(DATA / "hourly.parquet")
+    df["day"] = pd.to_datetime(df["day"])
+    if month != 0:
+        df = df[df["day"].dt.month == month]
 
-    weekday_trips = [0] * 24
-    weekend_trips = [0] * 24
-    weekday_dates = set()
-    weekend_dates = set()
-    for day, hour, trips in rows:
-        if day.weekday() >= 5:
-            weekend_trips[hour] += trips
-            weekend_dates.add(day)
-        else:
-            weekday_trips[hour] += trips
-            weekday_dates.add(day)
-
-    weekday_avg = [t / len(weekday_dates) for t in weekday_trips]
-    weekend_avg = [t / len(weekend_dates) for t in weekend_trips]
+    is_weekend = df["day"].dt.weekday >= 5
+    weekday_avg = average_per_hour(df[~is_weekend])
+    weekend_avg = average_per_hour(df[is_weekend])
     return weekday_avg, weekend_avg
+
+
+def average_per_hour(data):
+    days = data["day"].nunique()
+    per_hour = data.groupby("hour")["trips"].sum().reindex(range(24), fill_value=0)
+    return (per_hour / days).tolist()
+
 
 @st.cache_data
 def get_trip_length(month):
-    con = duckdb.connect(DB, read_only=True)
-    rows = con.execute("""
-        SELECT CAST((ENDTIMEMS - STARTTIMEMS) / 60000 AS INTEGER) AS minutes, COUNT(*) AS trips
-        FROM trips_raw
-        WHERE ENDSTATIONNAME IS NOT NULL AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
-          AND (? = 0 OR month(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0))) = ?)
-        GROUP BY minutes
-        ORDER BY minutes
-    """, [month, month]).fetchall()
-    con.close()
+    df = pd.read_parquet(DATA / "trip_length.parquet")
+    if month != 0:
+        df = df[df["month"] == month]
+    df = df.groupby("minutes")["trips"].sum().reset_index().sort_values("minutes")
+    rows = [(int(m), int(t)) for m, t in zip(df["minutes"], df["trips"])]
 
     total = sum(trips for minutes, trips in rows)
     running = 0
@@ -64,6 +50,7 @@ def get_trip_length(month):
     under_10 = sum(trips for minutes, trips in rows if minutes < 10)
     pct_under_10 = round(100 * under_10 / total, 1)
     return rows, median, pct_under_10
+
 
 st.set_page_config(page_title="BIXI Montréal 2025", layout="wide")
 
@@ -80,7 +67,7 @@ col2.metric("Median trip", "11 min")
 col3.metric("Stations that lose bikes", "44.8%")
 
 st.header("1. Overview")
-st.image("overview_monthly_trips.png")
+st.image(str(HERE / "overview_monthly_trips.png"))
 
 st.header("2. Rider tendencies")
 
@@ -116,11 +103,11 @@ with right:
     st.write(f"Median trip is {median} minutes. {pct_under_10}% of trips are under 10 minutes.")
 
 st.subheader("Top routes")
-st.image("top_flows.png")
+st.image(str(HERE / "top_flows.png"))
 st.write("Morning routes run to métro stations and evening routes run back.")
 
 st.subheader("Trips between boroughs")
-st.image("borough_flows.png")
+st.image(str(HERE / "borough_flows.png"))
 st.write("46.9% of trips cross a borough line.")
 
 st.header("3. The problem: drains and gainers")
@@ -128,45 +115,24 @@ st.header("3. The problem: drains and gainers")
 left, right = st.columns(2)
 with left:
     st.subheader("One drain and one gainer")
-    st.image("cumulative_net.png")
+    st.image(str(HERE / "cumulative_net.png"))
     st.write("Laurier / St-Denis loses 20,923 bikes in the year. Métro St-Laurent gains 27,030.")
 with right:
     st.subheader("Share of drains")
-    st.image("share_of_drains.png")
+    st.image(str(HERE / "share_of_drains.png"))
     st.write("583 of 1,302 stations (44.8%) lose bikes. 714 (54.8%) gain bikes.")
 
 @st.cache_data
 def get_stations():
-    con = duckdb.connect(DB, read_only=True)
-    rows = con.execute("""
-        SELECT DISTINCT STARTSTATIONNAME FROM trips_raw
-        WHERE STARTSTATIONNAME IS NOT NULL ORDER BY 1
-    """).fetchall()
-    con.close()
-    return [r[0] for r in rows]
+    df = pd.read_parquet(DATA / "station_daily.parquet")
+    return sorted(df["station"].unique())
 
 
 @st.cache_data
 def get_daily_change(station):
-    con = duckdb.connect(DB, read_only=True)
-    df = con.execute("""
-        SELECT day, SUM(change) AS change FROM (
-            SELECT CAST(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)) AS DATE) AS day,
-                   -1 AS change
-            FROM trips_raw
-            WHERE STARTSTATIONNAME = ? AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
-            UNION ALL
-            SELECT CAST(timezone('America/Montreal', to_timestamp(ENDTIMEMS / 1000.0)) AS DATE) AS day,
-                   1 AS change
-            FROM trips_raw
-            WHERE ENDSTATIONNAME = ? AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
-        )
-        WHERE day >= DATE '2025-01-01' AND day < DATE '2026-01-01'
-        GROUP BY day ORDER BY day
-    """, [station, station]).df()
-    con.close()
-    return df
-
+    df = pd.read_parquet(DATA / "station_daily.parquet")
+    df = df[df["station"] == station][["day", "change"]]
+    return df.sort_values("day").reset_index(drop=True)
 
 st.header("4. Explore a station")
 
