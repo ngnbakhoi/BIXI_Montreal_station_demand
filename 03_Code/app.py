@@ -40,6 +40,31 @@ def get_hourly(month):
     weekend_avg = [t / len(weekend_dates) for t in weekend_trips]
     return weekday_avg, weekend_avg
 
+@st.cache_data
+def get_trip_length(month):
+    con = duckdb.connect(DB, read_only=True)
+    rows = con.execute("""
+        SELECT CAST((ENDTIMEMS - STARTTIMEMS) / 60000 AS INTEGER) AS minutes, COUNT(*) AS trips
+        FROM trips_raw
+        WHERE ENDSTATIONNAME IS NOT NULL AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
+          AND (? = 0 OR month(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0))) = ?)
+        GROUP BY minutes
+        ORDER BY minutes
+    """, [month, month]).fetchall()
+    con.close()
+
+    total = sum(trips for minutes, trips in rows)
+    running = 0
+    median = 0
+    for minutes, trips in rows:
+        running += trips
+        if running >= total / 2:
+            median = minutes
+            break
+    under_10 = sum(trips for minutes, trips in rows if minutes < 10)
+    pct_under_10 = round(100 * under_10 / total, 1)
+    return rows, median, pct_under_10
+
 st.set_page_config(page_title="BIXI Montréal 2025", layout="wide")
 
 st.title("BIXI Montréal 2025")
@@ -76,8 +101,18 @@ with left:
     st.write(f"Weekday trips peak at {wd_peak}:00. Weekend trips peak at {we_peak}:00.")
 with right:
     st.subheader("Trip length")
-    st.image("trip_length.png")
-    st.write("45.0% of trips are under 10 minutes.")
+    rows, median, pct_under_10 = get_trip_length(month)
+    chart_rows = [(m, t) for m, t in rows if m < 60]
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.bar([m for m, t in chart_rows], [t / 1000 for m, t in chart_rows], color="steelblue")
+    ax.axvline(median, color="red", linestyle="--", label=f"Median: {median} min")
+    ax.set_xlabel("Trip length (minutes)")
+    ax.set_ylabel("Trips (thousands)")
+    ax.legend()
+    st.pyplot(fig)
+
+    st.write(f"Median trip is {median} minutes. {pct_under_10}% of trips are under 10 minutes.")
 
 st.subheader("Top routes")
 st.image("top_flows.png")
