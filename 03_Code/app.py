@@ -1,4 +1,7 @@
 import streamlit as st
+import duckdb
+import pandas as pd
+import matplotlib.pyplot as plt
 
 st.set_page_config(page_title="BIXI Montréal 2025", layout="wide")
 
@@ -44,3 +47,58 @@ with right:
     st.subheader("Share of drains")
     st.image("share_of_drains.png")
     st.write("583 of 1,302 stations (44.8%) lose bikes. 714 (54.8%) gain bikes.")
+
+DB = "/Users/ngn.ba.khoi/BIXI_Montreal_Analysis/04_Database/bixi.duckdb"
+
+
+@st.cache_data
+def get_stations():
+    con = duckdb.connect(DB, read_only=True)
+    rows = con.execute("""
+        SELECT DISTINCT STARTSTATIONNAME FROM trips_raw
+        WHERE STARTSTATIONNAME IS NOT NULL ORDER BY 1
+    """).fetchall()
+    con.close()
+    return [r[0] for r in rows]
+
+
+@st.cache_data
+def get_daily_change(station):
+    con = duckdb.connect(DB, read_only=True)
+    df = con.execute("""
+        SELECT day, SUM(change) AS change FROM (
+            SELECT CAST(timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)) AS DATE) AS day,
+                   -1 AS change
+            FROM trips_raw
+            WHERE STARTSTATIONNAME = ? AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
+            UNION ALL
+            SELECT CAST(timezone('America/Montreal', to_timestamp(ENDTIMEMS / 1000.0)) AS DATE) AS day,
+                   1 AS change
+            FROM trips_raw
+            WHERE ENDSTATIONNAME = ? AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
+        )
+        WHERE day >= DATE '2025-01-01' AND day < DATE '2026-01-01'
+        GROUP BY day ORDER BY day
+    """, [station, station]).df()
+    con.close()
+    return df
+
+
+st.header("4. Explore a station")
+
+stations = get_stations()
+default = stations.index("Laurier / St-Denis") if "Laurier / St-Denis" in stations else 0
+station = st.selectbox("Choose a station", stations, index=default)
+
+df = get_daily_change(station)
+df["cumulative"] = df["change"].cumsum()
+
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(pd.to_datetime(df["day"]), df["cumulative"], color="steelblue")
+ax.axhline(0, color="gray", linewidth=1)
+ax.set_title(f"{station}: cumulative net bikes, 2025")
+ax.set_ylabel("Arrivals minus departures")
+st.pyplot(fig)
+
+final = int(df["cumulative"].iloc[-1])
+st.metric("Net change over 2025", f"{final:+,}")
