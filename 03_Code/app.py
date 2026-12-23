@@ -69,6 +69,10 @@ st.set_page_config(page_title="BIXI Montréal 2025", layout="wide")
 
 st.title("BIXI Montréal 2025")
 st.write("How Montréalers ride BIXI, and where the bike network gets out of balance.")
+st.sidebar.header("Filters")
+month_name = st.sidebar.selectbox("Month", ["All months"] + MONTHS)
+month = 0 if month_name == "All months" else MONTHS.index(month_name) + 1
+st.sidebar.write("The month filter applies to the hourly and trip-length charts.")
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Trips in 2025", "14.2 million")
@@ -83,10 +87,7 @@ st.header("2. Rider tendencies")
 left, right = st.columns(2)
 with left:
     st.subheader("Trips by hour")
-    month_name = st.selectbox("Month", ["All months"] + MONTHS)
-    month = 0 if month_name == "All months" else MONTHS.index(month_name) + 1
     weekday_avg, weekend_avg = get_hourly(month)
-
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.plot(range(24), weekday_avg, label="Weekday", color="steelblue", marker="o")
     ax.plot(range(24), weekend_avg, label="Weekend", color="orange", marker="o")
