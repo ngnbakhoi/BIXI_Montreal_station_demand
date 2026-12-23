@@ -3,6 +3,43 @@ import duckdb
 import pandas as pd
 import matplotlib.pyplot as plt
 
+DB = "/Users/ngn.ba.khoi/BIXI_Montreal_Analysis/04_Database/bixi.duckdb"
+
+MONTHS = ["January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December"]
+
+
+@st.cache_data
+def get_hourly(month):
+    con = duckdb.connect(DB, read_only=True)
+    rows = con.execute("""
+        SELECT CAST(local_time AS DATE) AS day, hour(local_time) AS hour, COUNT(*) AS trips
+        FROM (
+            SELECT timezone('America/Montreal', to_timestamp(STARTTIMEMS / 1000.0)) AS local_time
+            FROM trips_raw
+            WHERE ENDSTATIONNAME IS NOT NULL AND (ENDTIMEMS - STARTTIMEMS) <= 86400000
+        )
+        WHERE (? = 0 OR month(local_time) = ?)
+        GROUP BY day, hour
+    """, [month, month]).fetchall()
+    con.close()
+
+    weekday_trips = [0] * 24
+    weekend_trips = [0] * 24
+    weekday_dates = set()
+    weekend_dates = set()
+    for day, hour, trips in rows:
+        if day.weekday() >= 5:
+            weekend_trips[hour] += trips
+            weekend_dates.add(day)
+        else:
+            weekday_trips[hour] += trips
+            weekday_dates.add(day)
+
+    weekday_avg = [t / len(weekday_dates) for t in weekday_trips]
+    weekend_avg = [t / len(weekend_dates) for t in weekend_trips]
+    return weekday_avg, weekend_avg
+
 st.set_page_config(page_title="BIXI Montréal 2025", layout="wide")
 
 st.title("BIXI Montréal 2025")
@@ -21,8 +58,22 @@ st.header("2. Rider tendencies")
 left, right = st.columns(2)
 with left:
     st.subheader("Trips by hour")
-    st.image("hourly_profile.png")
-    st.write("Weekday peaks come at 8 am and 5 pm. Weekend trips peak around 4 pm.")
+    month_name = st.selectbox("Month", ["All months"] + MONTHS)
+    month = 0 if month_name == "All months" else MONTHS.index(month_name) + 1
+    weekday_avg, weekend_avg = get_hourly(month)
+
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.plot(range(24), weekday_avg, label="Weekday", color="steelblue", marker="o")
+    ax.plot(range(24), weekend_avg, label="Weekend", color="orange", marker="o")
+    ax.set_xlabel("Hour of day")
+    ax.set_ylabel("Average trips per hour")
+    ax.set_xticks(range(0, 24, 2))
+    ax.legend()
+    st.pyplot(fig)
+
+    wd_peak = weekday_avg.index(max(weekday_avg))
+    we_peak = weekend_avg.index(max(weekend_avg))
+    st.write(f"Weekday trips peak at {wd_peak}:00. Weekend trips peak at {we_peak}:00.")
 with right:
     st.subheader("Trip length")
     st.image("trip_length.png")
@@ -47,9 +98,6 @@ with right:
     st.subheader("Share of drains")
     st.image("share_of_drains.png")
     st.write("583 of 1,302 stations (44.8%) lose bikes. 714 (54.8%) gain bikes.")
-
-DB = "/Users/ngn.ba.khoi/BIXI_Montreal_Analysis/04_Database/bixi.duckdb"
-
 
 @st.cache_data
 def get_stations():
