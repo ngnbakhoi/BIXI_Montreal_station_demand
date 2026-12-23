@@ -1,3 +1,4 @@
+import textwrap
 import duckdb
 import matplotlib.pyplot as plt
 
@@ -6,7 +7,12 @@ con = duckdb.connect("/Users/ngn.ba.khoi/BIXI_Montreal_Analysis/04_Database/bixi
 windows = {"Morning (6-9 am)": (6, 9), "Evening (4-7 pm)": (16, 19)}
 TOP_N = 10
 
-fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+
+def wrap(name):
+    return "\n".join(textwrap.wrap(name, 28))
+
+
+fig, axes = plt.subplots(2, 1, figsize=(11, 18))
 
 for ax, (title, (h0, h1)) in zip(axes, windows.items()):
     rows = con.execute(f"""
@@ -32,9 +38,12 @@ for ax, (title, (h0, h1)) in zip(axes, windows.items()):
         print(f"{n:>7,}  {s} -> {e}")
     print()
 
-    labels = [f"{s} → {e}" for s, e, n in rows][::-1]
+    labels = [f"{wrap(s)}\n→ {wrap(e)}" for s, e, n in rows][::-1]
     values = [n for s, e, n in rows][::-1]
-    ax.barh(labels, values, color="steelblue")
+    bars = ax.barh(labels, values, color="steelblue")
+    ax.bar_label(bars, labels=[f"{v:,}" for v in values], padding=3)
+    ax.margins(x=0.12)
+    ax.tick_params(axis="y", labelsize=12)
     ax.set_title(f"Top routes, weekdays: {title}")
     ax.set_xlabel("Trips")
 
